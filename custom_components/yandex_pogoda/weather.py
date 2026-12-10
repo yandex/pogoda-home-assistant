@@ -18,7 +18,7 @@ from homeassistant.const import (
     UnitOfSpeed,
     UnitOfTemperature,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -107,6 +107,7 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
         RestoreEntity.__init__(self)
 
         self.hass = hass
+        self._config_entry = config_entry
         self._attr_name = name
         self._attr_condition = None
         self._attr_unique_id = config_entry.unique_id
@@ -199,6 +200,7 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
             self._twice_daily_forecast
         )
 
+    @callback
     def _handle_coordinator_update(self) -> None:
         self._attr_available = True
         self.update_condition_and_fire_event(
@@ -226,6 +228,9 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
         }
         self._update_forecast_data(self.coordinator.data.get(ATTR_FORECAST_DATA, {}))
         self.async_write_ha_state()
+        self._config_entry.async_create_task(
+            self.hass, self.async_update_listeners(None)
+        )
 
     def update_condition_and_fire_event(self, new_condition: str):
         """Set new condition and fire event on change."""
