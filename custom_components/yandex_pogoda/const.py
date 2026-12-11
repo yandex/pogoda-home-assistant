@@ -35,8 +35,8 @@ ATTR_API_WIND_SPEED = "windSpeed"
 ATTR_API_WIND_BEARING = "windAngle"
 ATTR_API_DAYTIME = "daytime"
 ATTR_API_CONDITION = "condition"
-ATTR_API_IMAGE = "icon"
 ATTR_API_PREC_PROBABILITY = "precProbability"
+ATTR_API_IMAGE = "icon"
 ATTR_API_POLAR = "polar"
 ATTR_API_SERVER_TIME = "serverTime"
 ATTR_API_TIME = "time"
@@ -144,21 +144,6 @@ UPDATES_PER_DAY_MAP = {
     "standard": 12,
     "often": 24,
 }
-OPTIONAL_FIELDS = "optional_fields"
-OPTIONAL_API_FIELDS = {
-    ATTR_API_PREC_PROBABILITY: ("now", "hours", "daypart"),
-}
-# Selector values also serve as Home Assistant translation keys.
-OPTIONAL_FIELD_NAMES = {"precipitation_probability": ATTR_API_PREC_PROBABILITY}
-OPTIONAL_FIELDS_SELECTOR = selector.SelectSelector(
-    selector.SelectSelectorConfig(
-        options=list(OPTIONAL_FIELD_NAMES),
-        multiple=True,
-        translation_key=OPTIONAL_FIELDS,
-        mode=selector.SelectSelectorMode.DROPDOWN,
-    )
-)
-
 UPDATES_PER_DAY = "updates_per_day"
 UPDATES_PER_DAY_SELECTOR = selector.SelectSelector(
     selector.SelectSelectorConfig(
