@@ -43,6 +43,39 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 
 - native Yandex.Weather pictures for weather condition
 
+#### Show Yandex icons on a dashboard
+
+Home Assistant groups light snow, snow and snowfall under the `snowy` condition.
+To see Yandex's original icons for the current weather and the next forecast
+hour, add a built-in Markdown card and paste the YAML below into its code
+editor. Replace the entity ID with yours.
+
+```yaml
+type: markdown
+title: Yandex weather
+content: |
+  {% set entity = 'weather.yandex_pogoda' %}
+  {% set current = state_attr(entity, 'entity_picture') %}
+  {% if current %}
+  Now · ![Current weather]({{ current }})
+  {% endif %}
+
+  {% set hours = state_attr(entity, 'forecast_hourly') or [] %}
+  {% set icons = state_attr(entity, 'forecast_hourly_icons') or [] %}
+  {% for hour in hours %}
+    {% set index = loop.index0 %}
+    {% if as_timestamp(hour.get('datetime'), 0) >= as_timestamp(now()) %}
+      {% if index < icons | length and icons[index] %}
+  {{ as_local(as_datetime(hour.datetime)).strftime('%H:%M') }} · ![Hourly forecast]({{ icons[index] }})
+      {% endif %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+```
+
+Each forecast icon has the same index as its hourly forecast entry. If the
+provider has no icon for the next hour, the card omits that row.
+
 ### Sensors
 
 - `Condition HomeAssistant` -- Current HomeAssistant weather [condition](https://www.home-assistant.io/integrations/weather/#condition-mapping).
@@ -51,13 +84,50 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 - `Feels like temperature` -- shows how comfortable the weather conditions are, taking into account humidity, wind strength and other weather factors.
 - `Minimal forecast temperature` -- minimal temperature for all forecast periods.
 - `Temperature` -- The temperature value in the shade at a height of 2 meters from the ground surface.
+- `UV index` -- Current ultraviolet index. The weather entity and its hourly forecasts also report `uv_index`, including values above 11.
 - `Wind bearing` -- The angle of the wind direction.
 - `Wind gust` -- The speed of wind gusts.
 - `Wind speed` -- Wind speed at a height of 10 meters from the ground surface.
 
 Some sensors are disabled by default.
 
-Enable **UV index** under **Additional data supported by your API plan** in the integration options when your key includes UV data. This adds a UV index sensor, the current weather attribute and an hourly forecast value. The index can exceed 11.
+### Skip watering when precipitation is forecast
+
+Add these two actions immediately before the action that starts your irrigation.
+Replace `weather.yandex_pogoda` with your weather entity in both actions.
+Watering proceeds only when the current condition and each of the next three
+whole-hour forecasts are dry. A missing hour, an unavailable entity or an
+unknown condition stops the sequence. Change `hours` to adjust the window.
+
+```yaml
+- action: weather.get_forecasts
+  target:
+    entity_id: weather.yandex_pogoda
+  data:
+    type: hourly
+  response_variable: hourly
+- condition: template
+  value_template: >-
+    {% set entity = 'weather.yandex_pogoda' %}
+    {% set hours = 3 %}
+    {% set dry = ['sunny', 'clear-night', 'partlycloudy', 'cloudy'] %}
+    {% set check = namespace(times=[], ok=states(entity) in dry) %}
+    {% for period in hourly.get(entity, {}).get('forecast') or [] %}
+      {% if period.get('condition') in dry %}
+        {% set check.times = check.times + [as_timestamp(period.get('datetime'), 0)] %}
+      {% endif %}
+    {% endfor %}
+    {% set start = as_timestamp(now().replace(minute=0, second=0, microsecond=0)) %}
+    {% for offset in range(1, hours + 1) %}
+      {% if start + 3600 * offset not in check.times %}
+        {% set check.ok = false %}
+      {% endif %}
+    {% endfor %}
+    {{ check.ok }}
+```
+
+The action reads the integration's cached hourly forecast. It uses the condition
+reported for each hour, so a shower between forecast times can still be missed.
 
 ### Events
 

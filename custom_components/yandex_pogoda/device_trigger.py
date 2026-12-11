@@ -5,11 +5,13 @@ import logging
 import voluptuous as vol
 from homeassistant.components.device_automation import \
     DEVICE_TRIGGER_BASE_SCHEMA as HA_TRIGGER_BASE_SCHEMA
+from homeassistant.components.device_automation.exceptions import InvalidDeviceAutomationConfig
 from homeassistant.components.homeassistant.triggers import \
     event as event_trigger
 from homeassistant.const import (CONF_DEVICE_ID, CONF_DOMAIN, CONF_PLATFORM,
                                  CONF_TYPE)
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry
 
 from .const import DOMAIN, WEATHER_STATES_CONVERSION, map_state
 
@@ -57,13 +59,20 @@ async def async_get_triggers(_hass: HomeAssistant, device_id):
 async def async_attach_trigger(hass: HomeAssistant, config, action, automation_info):
     """Attach a trigger."""
     config = TRIGGER_SCHEMA(config)
+    device = device_registry.async_get(hass).async_get(config[CONF_DEVICE_ID])
+    if device is None:
+        raise InvalidDeviceAutomationConfig("Weather device no longer exists")
+    # Weather events carry the integration identifier registered for the location.
+    weather_id = next((value for domain, value in device.identifiers if domain == DOMAIN), None)
+    if weather_id is None:
+        raise InvalidDeviceAutomationConfig("Device has no Yandex Pogoda identifier")
     _LOGGER.debug("Got subscription to trigger: %s", config)
     event_config = event_trigger.TRIGGER_SCHEMA(
         {
             event_trigger.CONF_PLATFORM: "event",
             event_trigger.CONF_EVENT_TYPE: DOMAIN + "_event",
             event_trigger.CONF_EVENT_DATA: {
-                CONF_DEVICE_ID: config[CONF_DEVICE_ID],
+                CONF_DEVICE_ID: weather_id,
                 CONF_TYPE: config[CONF_TYPE],
             },
         }

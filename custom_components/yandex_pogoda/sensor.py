@@ -40,7 +40,6 @@ from .const import (
     ATTR_API_SUNRISE_END_TIME,
     ATTRIBUTION,
     DOMAIN,
-    OPTIONAL_API_FIELDS,
     ENTRY_NAME,
     HA_WEATHER_STATES,
     TEMPERATURE_CONVERTER,
@@ -62,18 +61,19 @@ UNIT_CONVERTOR_TYPE_MAP: dict[str, str] = {
 
 WEATHER_SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(
-        key=ATTR_API_UV,
-        name="UV index",
-        state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:sun-wireless",
-    ),
-    SensorEntityDescription(
         key=ATTR_API_TEMPERATURE,
         name="Temperature",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=True,
+    ),
+    SensorEntityDescription(
+        key=ATTR_API_UV,
+        name="UV index",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=True,
+        icon="mdi:sun-wireless",
     ),
     SensorEntityDescription(
         key=ATTR_API_FEELS_LIKE_TEMPERATURE,
@@ -182,7 +182,6 @@ async def async_setup_entry(
             updater,
         )
         for description in WEATHER_SENSORS
-        if description.key not in OPTIONAL_API_FIELDS or description.key in updater.optional_fields
     ]
     async_add_entities(entities)
 

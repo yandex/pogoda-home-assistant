@@ -12,8 +12,6 @@ from homeassistant.core import HomeAssistant, callback
 
 from .const import (
     DEFAULT_NAME,
-    OPTIONAL_FIELDS,
-    OPTIONAL_FIELDS_SELECTOR,
     DOMAIN,
     UPDATES_PER_DAY,
     UPDATES_PER_DAY_SELECTOR,
@@ -113,7 +111,6 @@ class YandexWeatherOptionsFlow(config_entries.OptionsFlow):
                 user_input[CONF_LATITUDE],
                 user_input[CONF_LONGITUDE],
                 self.hass,
-                optional_fields=user_input.get(OPTIONAL_FIELDS, ()),
             )
             if weather.last_update_success:
                 user_input[CONF_API_KEY] = api_key
@@ -137,9 +134,6 @@ class YandexWeatherOptionsFlow(config_entries.OptionsFlow):
     def _get_options_schema(self):
         return vol.Schema(
             {
-                vol.Optional(
-                    OPTIONAL_FIELDS, default=self.config_entry.options.get(OPTIONAL_FIELDS, [])
-                ): OPTIONAL_FIELDS_SELECTOR,
                 vol.Required(
                     CONF_API_KEY, default=get_value(self.config_entry, CONF_API_KEY)
                 ): str,
@@ -163,9 +157,7 @@ class YandexWeatherOptionsFlow(config_entries.OptionsFlow):
         )
 
 
-async def _is_online(api_key, lat, lon, hass: HomeAssistant, optional_fields=()) -> WeatherUpdater:
-    weather = WeatherUpdater(
-        lat, lon, api_key, hass, f"{uuid.uuid4()}", optional_fields=optional_fields
-    )
+async def _is_online(api_key, lat, lon, hass: HomeAssistant) -> bool:
+    weather = WeatherUpdater(lat, lon, api_key, hass, f"{uuid.uuid4()}")
     await weather.async_request_refresh()
     return weather

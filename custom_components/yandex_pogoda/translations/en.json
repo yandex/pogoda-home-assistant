@@ -16,7 +16,6 @@
           "longitude": "Longitude for weather info (default is HA longitude)",
           "language": "Language for Yandex weather state sensor",
           "updates_per_day": "Updates per day",
-          "optional_fields": "Additional data supported by your API plan",
           "image_source": "Weather condition images"
         }
       }
@@ -46,11 +45,6 @@
     }
   },
   "selector": {
-    "optional_fields": {
-      "options": {
-        "uv": "UV index"
-      }
-    },
     "updates_per_day": {
       "options": {
         "rare": "Rare (6 times per day)",

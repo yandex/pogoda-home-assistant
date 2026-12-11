@@ -7,7 +7,6 @@ import json
 import logging
 import math
 
-from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import timedelta
 from dateutil import parser
@@ -33,7 +32,6 @@ from .const import (
     ATTR_API_DAYTIME,
     ATTR_API_FEELS_LIKE_TEMPERATURE,
     ATTR_API_IMAGE,
-    ATTR_API_UV,
     ATTR_API_POLAR,
     ATTR_API_SERVER_TIME,
     ATTR_API_SUNRISE_BEGIN_TIME,
@@ -42,6 +40,7 @@ from .const import (
     ATTR_API_TEMPERATURE_MAX,
     ATTR_API_TEMPERATURE_MIN,
     ATTR_API_TIME,
+    ATTR_API_UV,
     ATTR_API_WIND_BEARING,
     ATTR_API_WIND_GUST,
     ATTR_API_WIND_SPEED,
@@ -58,7 +57,6 @@ from .const import (
     CONDITION_ICONS,
     DOMAIN,
     MANUFACTURER,
-    OPTIONAL_API_FIELDS,
     WEATHER_STATES_CONVERSION,
     YA_CONDITION_STATE_MAP,
     get_wind_intercardinal_direction,
@@ -73,14 +71,14 @@ API_HEADER_NAME = "X-Yandex-Weather-Key"
 
 API_QUERY_TEMPLATE = f"""{{
     {ATTR_API_SERVER_TIME}
-    weatherByPoint(request: {{ lat: %(lat)s, lon: %(lon)s }}) {{
+    weatherByPoint(request: {{ lat: %s, lon: %s }}) {{
         now {{
-            %(now)s
             {ATTR_API_CONDITION}
             {ATTR_API_DAYTIME}
             {ATTR_API_FEELS_LIKE_TEMPERATURE}
             {ATTR_API_IMAGE}(format: PNG_64)
             {ATTR_API_TEMPERATURE}
+            {ATTR_API_UV}
             {ATTR_API_WIND_BEARING}
             {ATTR_API_WIND_GUST}
             {ATTR_API_WIND_SPEED}
@@ -92,12 +90,12 @@ API_QUERY_TEMPLATE = f"""{{
                 {ATTR_API_SUNRISE_BEGIN_TIME}
                 {ATTR_API_SUNRISE_END_TIME}
                 hours{{
-                    %(hours)s
                     {ATTR_API_TIME}
                     {ATTR_API_CONDITION}
                     {ATTR_API_FEELS_LIKE_TEMPERATURE}
                     {ATTR_API_IMAGE}(format: PNG_64)
                     {ATTR_API_TEMPERATURE}
+                    {ATTR_API_UV}
                     {ATTR_API_WIND_BEARING}
                     {ATTR_API_WIND_GUST}
                     {ATTR_API_WIND_SPEED}
@@ -115,7 +113,6 @@ API_QUERY_TEMPLATE = f"""{{
     }}
 }}
 fragment forecastFields on Daypart {{
-    %(daypart)s
     {ATTR_API_CONDITION}
     {ATTR_API_FEELS_LIKE_TEMPERATURE}
     {ATTR_API_IMAGE}(format: PNG_64)
@@ -143,7 +140,6 @@ class AttributeMapper:
 
 
 CURRENT_WEATHER_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
-    AttributeMapper(ATTR_API_UV),
     AttributeMapper(ATTR_API_WIND_BEARING),
     AttributeMapper(
         ATTR_API_WIND_BEARING,
@@ -160,19 +156,20 @@ CURRENT_WEATHER_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
     AttributeMapper(ATTR_API_SUNRISE_END_TIME),
     AttributeMapper(ATTR_API_IMAGE),
     AttributeMapper(ATTR_API_TEMPERATURE),
+    AttributeMapper(ATTR_API_UV),
     AttributeMapper(ATTR_API_WIND_GUST),
     AttributeMapper(ATTR_API_WIND_SPEED, default=0),
 ]
 
 
 FORECAST_HOUR_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
-    AttributeMapper(ATTR_API_UV, ATTR_FORECAST_UV_INDEX),
     AttributeMapper(ATTR_API_WIND_BEARING, ATTR_FORECAST_WIND_BEARING),
     AttributeMapper(ATTR_API_WIND_SPEED, ATTR_FORECAST_NATIVE_WIND_SPEED, default=0),
     AttributeMapper(
         ATTR_API_FEELS_LIKE_TEMPERATURE, ATTR_FORECAST_NATIVE_APPARENT_TEMP
     ),
     AttributeMapper(ATTR_API_TEMPERATURE, ATTR_FORECAST_NATIVE_TEMP),
+    AttributeMapper(ATTR_API_UV, ATTR_FORECAST_UV_INDEX),
     AttributeMapper(
         ATTR_API_CONDITION, ATTR_FORECAST_CONDITION, mapping=WEATHER_STATES_CONVERSION
     ),
@@ -208,7 +205,6 @@ class WeatherUpdater(DataUpdateCoordinator):
         name="Yandex Weather",
         updates_per_day: int = UPDATES_PER_DAY_MAP[DEFAULT_UPDATES_PER_DAY],
         weather_data: dict | None = None,
-        optional_fields: Collection[str] = (),
     ):
         """Initialize updater.
 
@@ -227,7 +223,6 @@ class WeatherUpdater(DataUpdateCoordinator):
         self._lon = longitude
         self._device_id = device_id
         self._name = name
-        self.optional_fields = frozenset(optional_fields)
         self.weather_data = weather_data
         self.is_first_update_requred = bool(weather_data)
 
@@ -254,8 +249,6 @@ class WeatherUpdater(DataUpdateCoordinator):
         """
 
         for attribute in attributes:
-            if attribute.src in OPTIONAL_API_FIELDS and attribute.src not in self.optional_fields:
-                continue
             value = src.get(attribute.src, attribute.default)
 
             if value is not None and attribute.mapping is not None:
@@ -289,9 +282,7 @@ class WeatherUpdater(DataUpdateCoordinator):
         timeout = aiohttp.ClientTimeout(total=20)
         async with aiohttp.ClientSession(timeout=timeout) as session:
             try:
-                rs = await self.request(
-                    session, self.__api_key, self._lat, self._lon, self.optional_fields
-                )
+                rs = await self.request(session, self.__api_key, self._lat, self._lon)
             except aiohttp.ClientError as err:
                 status = err.args[0] if err.args else None
                 if status == 429:
@@ -395,7 +386,6 @@ class WeatherUpdater(DataUpdateCoordinator):
         api_key: str,
         lat: float,
         lon: float,
-        optional_fields: Collection[str] = (),
     ):
         """Make request to API endpoint.
 
@@ -407,19 +397,11 @@ class WeatherUpdater(DataUpdateCoordinator):
         :returns: dict with response data
         :raises AssertionError: when response.status is not 200
         """
-        selections = {
-            section: " ".join(
-                field for field, sections in OPTIONAL_API_FIELDS.items()
-                if field in optional_fields and section in sections
-            )
-            for section in ("now", "hours", "daypart")
-        }
-        query = API_QUERY_TEMPLATE % {"lat": lat, "lon": lon, **selections}
         _LOGGER.info("Sending API request")
         async with session.post(
             API_URL,
             headers={API_HEADER_NAME: api_key},
-            json={"query": query},
+            json={"query": API_QUERY_TEMPLATE % (lat, lon)},
         ) as response:
             try:
                 assert response.status == 200
