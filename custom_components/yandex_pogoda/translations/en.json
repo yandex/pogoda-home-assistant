@@ -55,6 +55,11 @@
   },
   "title": "Yandex Pogoda",
   "entity": {
+    "binary_sensor": {
+      "current_precipitation": {
+        "name": "Current precipitation"
+      }
+    },
     "sensor": {
       "wind_intercardinal": {
         "state": {

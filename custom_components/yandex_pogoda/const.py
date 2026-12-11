@@ -57,7 +57,7 @@ ATTR_MIN_FORECAST_TEMPERATURE = "min_forecast_temperature"
 ATTR_WIND_INTERCARDINAL_DIRECTION = "wind_intercardinal"
 
 UPDATE_LISTENER = "update_listener"
-PLATFORMS = [Platform.SENSOR, Platform.WEATHER]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.WEATHER]
 
 YA_CONDITIONS = [
     "CLEAR",
