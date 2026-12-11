@@ -11,6 +11,7 @@ from .const import (
     DEFAULT_UPDATES_PER_DAY,
     DOMAIN,
     ENTRY_NAME,
+    OPTIONAL_FIELDS,
     PLATFORMS,
     UPDATE_LISTENER,
     UPDATER,
@@ -40,6 +41,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         hass=hass,
         device_id=entry.unique_id,
         name=name,
+        optional_fields=entry.options.get(OPTIONAL_FIELDS, ()),
         weather_data=weather_data,
         updates_per_day=UPDATES_PER_DAY_MAP[updates_per_day],
     )

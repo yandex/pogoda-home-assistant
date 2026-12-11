@@ -57,6 +57,8 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 
 Some sensors are disabled by default.
 
+Enable **UV index** under **Additional data supported by your API plan** in the integration options when your key includes UV data. This adds a UV index sensor, the current weather attribute and an hourly forecast value. The index can exceed 11.
+
 ### Events
 
 - integration will fire events on weather condition changes. This events may be used for triggering automatizations.

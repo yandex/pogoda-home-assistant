@@ -27,6 +27,7 @@ from .const import (
     ATTR_API_CONDITION,
     ATTR_API_FEELS_LIKE_TEMPERATURE,
     ATTR_API_IMAGE,
+    ATTR_API_UV,
     ATTR_API_TEMPERATURE,
     ATTR_API_WIND_BEARING,
     ATTR_API_WIND_GUST,
@@ -158,6 +159,8 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
             self._attr_native_apparent_temperature = temp_converter(
                 state.attributes.get("apparent_temperature")
             )
+            if ATTR_API_UV in self.coordinator.optional_fields:
+                self._attr_uv_index = state.attributes.get("uv_index")
             self._attr_wind_bearing = state.attributes.get("wind_bearing")
             self._attr_entity_picture = state.attributes.get("entity_picture")
 
@@ -206,6 +209,7 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
         self.update_condition_and_fire_event(
             new_condition=self.coordinator.data.get(ATTR_API_CONDITION)
         )
+        self._attr_uv_index = self.coordinator.data.get(ATTR_API_UV)
         self._attr_entity_picture = self.coordinator.data.get(ATTR_API_IMAGE)
         self._attr_native_temperature = self.coordinator.data.get(ATTR_API_TEMPERATURE)
         self._attr_native_wind_speed = self.coordinator.data.get(ATTR_API_WIND_SPEED)
