@@ -55,6 +55,11 @@
   },
   "title": "Яндекс.Погода",
   "entity": {
+    "binary_sensor": {
+      "current_precipitation": {
+        "name": "Осадки сейчас"
+      }
+    },
     "sensor": {
       "wind_intercardinal": {
         "state": {

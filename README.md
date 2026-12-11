@@ -91,6 +91,12 @@ provider has no icon for the next hour, the card omits that row.
 
 - `Condition HomeAssistant` -- Current HomeAssistant weather [condition](https://www.home-assistant.io/integrations/weather/#condition-mapping).
 - `Condition Yandex` -- Current Yandex.Weather.API [condition](https://yandex.ru/dev/weather/doc/ru/concepts/spectaql#values2).
+- `Current precipitation` -- Binary sensor for automations. It is on when the latest
+  report indicates rain, snow, sleet or hail, and off for clear or cloudy skies.
+  A thunderstorm without an explicit precipitation report, a missing condition,
+  or an unrecognized condition gives an unknown state. The sensor updates with
+  the integration's regular weather request and becomes unavailable when the
+  coordinator reports a failed update.
 - `Data update time` -- when weather data was updated.
 - `Feels like temperature` -- shows how comfortable the weather conditions are, taking into account humidity, wind strength and other weather factors.
 - `Minimal forecast temperature` -- minimal temperature for all forecast periods.
