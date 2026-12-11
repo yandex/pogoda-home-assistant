@@ -1,4 +1,4 @@
-pytest-homeassistant-custom-component==0.13.195
+pytest-homeassistant-custom-component==0.13.232
 bleak==0.22.3
 pycares==4.8.0
 multidict==6.4.4

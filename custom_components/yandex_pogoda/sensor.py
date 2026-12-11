@@ -224,6 +224,9 @@ class YandexWeatherSensor(SensorEntity, CoordinatorEntity, RestoreEntity):
         await CoordinatorEntity.async_added_to_hass(self)
 
         state = await self.async_get_last_state()
+        if self.coordinator.last_update_success and self.coordinator.data:
+            self._handle_coordinator_update()
+            return
         if not state:
             return
 
