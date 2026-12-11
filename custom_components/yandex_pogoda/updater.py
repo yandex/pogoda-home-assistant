@@ -13,11 +13,13 @@ from dateutil import parser
 
 from homeassistant.components.weather import (
     ATTR_FORECAST_CONDITION,
+    ATTR_FORECAST_PRECIPITATION_PROBABILITY,
     ATTR_FORECAST_NATIVE_APPARENT_TEMP,
     ATTR_FORECAST_NATIVE_TEMP,
     ATTR_FORECAST_NATIVE_TEMP_LOW,
     ATTR_FORECAST_NATIVE_WIND_GUST_SPEED,
     ATTR_FORECAST_NATIVE_WIND_SPEED,
+    ATTR_FORECAST_UV_INDEX,
     ATTR_FORECAST_WIND_BEARING,
     Forecast,
 )
@@ -32,6 +34,7 @@ from .const import (
     ATTR_API_FEELS_LIKE_TEMPERATURE,
     ATTR_API_IMAGE,
     ATTR_API_POLAR,
+    ATTR_API_PREC_PROBABILITY,
     ATTR_API_SERVER_TIME,
     ATTR_API_SUNRISE_BEGIN_TIME,
     ATTR_API_SUNRISE_END_TIME,
@@ -39,6 +42,7 @@ from .const import (
     ATTR_API_TEMPERATURE_MAX,
     ATTR_API_TEMPERATURE_MIN,
     ATTR_API_TIME,
+    ATTR_API_UV,
     ATTR_API_WIND_BEARING,
     ATTR_API_WIND_GUST,
     ATTR_API_WIND_SPEED,
@@ -72,10 +76,12 @@ API_QUERY_TEMPLATE = f"""{{
     weatherByPoint(request: {{ lat: %s, lon: %s }}) {{
         now {{
             {ATTR_API_CONDITION}
+            {ATTR_API_PREC_PROBABILITY}
             {ATTR_API_DAYTIME}
             {ATTR_API_FEELS_LIKE_TEMPERATURE}
             {ATTR_API_IMAGE}(format: PNG_64)
             {ATTR_API_TEMPERATURE}
+            {ATTR_API_UV}
             {ATTR_API_WIND_BEARING}
             {ATTR_API_WIND_GUST}
             {ATTR_API_WIND_SPEED}
@@ -89,9 +95,11 @@ API_QUERY_TEMPLATE = f"""{{
                 hours{{
                     {ATTR_API_TIME}
                     {ATTR_API_CONDITION}
+                    {ATTR_API_PREC_PROBABILITY}
                     {ATTR_API_FEELS_LIKE_TEMPERATURE}
                     {ATTR_API_IMAGE}(format: PNG_64)
                     {ATTR_API_TEMPERATURE}
+                    {ATTR_API_UV}
                     {ATTR_API_WIND_BEARING}
                     {ATTR_API_WIND_GUST}
                     {ATTR_API_WIND_SPEED}
@@ -110,6 +118,7 @@ API_QUERY_TEMPLATE = f"""{{
 }}
 fragment forecastFields on Daypart {{
     {ATTR_API_CONDITION}
+    {ATTR_API_PREC_PROBABILITY}
     {ATTR_API_FEELS_LIKE_TEMPERATURE}
     {ATTR_API_IMAGE}(format: PNG_64)
     {ATTR_API_WIND_BEARING}
@@ -135,7 +144,13 @@ class AttributeMapper:
         return self.src if self._dst is None else self._dst
 
 
+def _probability_percent(fraction: float) -> int:
+    """Convert the API probability (0–1) to a Home Assistant percentage."""
+    return round(fraction * 100)
+
+
 CURRENT_WEATHER_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
+    AttributeMapper(ATTR_API_PREC_PROBABILITY, mapping=_probability_percent),
     AttributeMapper(ATTR_API_WIND_BEARING),
     AttributeMapper(
         ATTR_API_WIND_BEARING,
@@ -152,18 +167,25 @@ CURRENT_WEATHER_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
     AttributeMapper(ATTR_API_SUNRISE_END_TIME),
     AttributeMapper(ATTR_API_IMAGE),
     AttributeMapper(ATTR_API_TEMPERATURE),
+    AttributeMapper(ATTR_API_UV),
     AttributeMapper(ATTR_API_WIND_GUST),
     AttributeMapper(ATTR_API_WIND_SPEED, default=0),
 ]
 
 
 FORECAST_HOUR_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
+    AttributeMapper(
+        ATTR_API_PREC_PROBABILITY,
+        ATTR_FORECAST_PRECIPITATION_PROBABILITY,
+        mapping=_probability_percent,
+    ),
     AttributeMapper(ATTR_API_WIND_BEARING, ATTR_FORECAST_WIND_BEARING),
     AttributeMapper(ATTR_API_WIND_SPEED, ATTR_FORECAST_NATIVE_WIND_SPEED, default=0),
     AttributeMapper(
         ATTR_API_FEELS_LIKE_TEMPERATURE, ATTR_FORECAST_NATIVE_APPARENT_TEMP
     ),
     AttributeMapper(ATTR_API_TEMPERATURE, ATTR_FORECAST_NATIVE_TEMP),
+    AttributeMapper(ATTR_API_UV, ATTR_FORECAST_UV_INDEX),
     AttributeMapper(
         ATTR_API_CONDITION, ATTR_FORECAST_CONDITION, mapping=WEATHER_STATES_CONVERSION
     ),
@@ -172,6 +194,11 @@ FORECAST_HOUR_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
 
 
 FORECAST_DAY_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
+    AttributeMapper(
+        ATTR_API_PREC_PROBABILITY,
+        ATTR_FORECAST_PRECIPITATION_PROBABILITY,
+        mapping=_probability_percent,
+    ),
     AttributeMapper(ATTR_API_WIND_BEARING, ATTR_FORECAST_WIND_BEARING),
     AttributeMapper(ATTR_API_WIND_SPEED, ATTR_FORECAST_NATIVE_WIND_SPEED, default=0),
     AttributeMapper(

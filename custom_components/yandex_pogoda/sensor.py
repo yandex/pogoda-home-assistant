@@ -15,6 +15,7 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     DEGREE,
+    PERCENTAGE,
     UnitOfSpeed,
     UnitOfTemperature,
 )
@@ -26,8 +27,10 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     ATTR_API_CONDITION,
+    ATTR_API_PREC_PROBABILITY,
     ATTR_API_FEELS_LIKE_TEMPERATURE,
     ATTR_API_TEMPERATURE,
+    ATTR_API_UV,
     ATTR_API_SERVER_TIME,
     ATTR_API_WIND_BEARING,
     ATTR_WIND_INTERCARDINAL_DIRECTION,
@@ -66,6 +69,13 @@ WEATHER_SENSORS: tuple[SensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_registry_enabled_default=True,
+    ),
+    SensorEntityDescription(
+        key=ATTR_API_UV,
+        name="UV index",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=True,
+        icon="mdi:sun-wireless",
     ),
     SensorEntityDescription(
         key=ATTR_API_FEELS_LIKE_TEMPERATURE,
@@ -107,6 +117,14 @@ WEATHER_SENSORS: tuple[SensorEntityDescription, ...] = (
         entity_registry_enabled_default=True,
         icon="mdi:compass-rose",
         translation_key=ATTR_WIND_INTERCARDINAL_DIRECTION,
+    ),
+    SensorEntityDescription(
+        key=ATTR_API_PREC_PROBABILITY,
+        name="Precipitation probability",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=True,
+        icon="mdi:weather-rainy",
     ),
     SensorEntityDescription(
         key=ATTR_API_CONDITION,
