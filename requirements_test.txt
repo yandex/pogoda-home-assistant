@@ -6,3 +6,4 @@ frozenlist==1.6.2
 certifi==2026.10.18
 botocore==1.38.32
 boto3==1.38.32
+PyMetno==0.13.0

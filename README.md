@@ -37,7 +37,18 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 
 - attribute forecast icons with Yandex forecast weather state images
 - temperature, wind speed and other unit may be customized
-- forecast data is available for periods (night/morning/day/evening)
+- Forecasts are available hourly, twice daily (night and day), and daily.
+  Select `daily` in a weather forecast card to show one entry per date.
+  For every date Yandex provides, the card uses the daytime condition and the
+  highest and lowest temperatures across the night and day periods.
+
+  If Home Assistant also has a Met.no weather entity for the same coordinates,
+  the daily forecast continues with the later dates
+  available from the Norwegian Meteorological Institute (MET Norway). For
+  example, if Yandex covers today and tomorrow, MET Norway supplies day three
+  onward. The integration uses that entity's daily forecast automatically,
+  with no additional API key. When Met.no is unavailable, the card shows the
+  available Yandex dates. [Met.no setup guide](https://www.home-assistant.io/integrations/met/)
 
 #### attributes
 

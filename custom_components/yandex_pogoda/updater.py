@@ -447,6 +447,11 @@ class WeatherUpdater(DataUpdateCoordinator):
         return json.dumps(_d, indent=4, sort_keys=True)
 
     @property
+    def coordinates(self) -> tuple[float, float]:
+        """Coordinates used for the API request."""
+        return self._lat, self._lon
+
+    @property
     def url(self) -> str:
         """Weather URL."""
         return f"https://yandex.ru/weather/?lat={self._lat}&lon={self._lon}"
