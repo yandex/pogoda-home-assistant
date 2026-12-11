@@ -11,17 +11,23 @@ from homeassistant.components.weather import (
     WeatherEntity,
     WeatherEntityFeature,
 )
+from homeassistant.components.weather.const import DATA_COMPONENT
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
+    CONF_LATITUDE,
+    CONF_LOCATION,
+    CONF_LONGITUDE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     UnitOfSpeed,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import (
     ATTR_API_CONDITION,
@@ -77,7 +83,9 @@ async def async_setup_entry(
 class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
     """Yandex.Pogoda entry."""
 
-    _attr_attribution = ATTRIBUTION
+    _attr_attribution = (
+        f"{ATTRIBUTION}. Extended daily forecasts provided by MET Norway when available."
+    )
     _attr_native_wind_speed_unit = UnitOfSpeed.METERS_PER_SECOND
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _hourly_forecast: list[Forecast] | None
@@ -254,8 +262,25 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
 
         self._attr_condition = new_condition
 
+    def _matching_met_weather(self) -> WeatherEntity | None:
+        """Find a loaded Met.no weather entity for the Yandex forecast point."""
+        for entity in self.hass.data[DATA_COMPONENT].entities:
+            entry = entity.platform.config_entry
+            if entry is None or entry.domain != "met" or not entity.available:
+                continue
+
+            if entry.data.get("track_home"):
+                point = (self.hass.config.latitude, self.hass.config.longitude)
+            else:
+                # Older Met.no entries store the coordinates at the top level.
+                location = entry.data.get(CONF_LOCATION, entry.data)
+                point = (location.get(CONF_LATITUDE), location.get(CONF_LONGITUDE))
+            if point == self.coordinator.coordinates:
+                return entity
+        return None
+
     async def async_forecast_daily(self) -> list[Forecast]:
-        """Return one forecast per local date from the cached night/day pairs."""
+        """Use Yandex night/day pairs, then later dates from the local Met.no entity."""
         parts = self._twice_daily_forecast or []
         daily = []
         for night, day in zip(parts[::2], parts[1::2]):
@@ -265,10 +290,47 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
                 Forecast(
                     datetime=night["datetime"],
                     condition=day.get("condition"),
-                    native_temperature=max((t for t in highs if t is not None), default=None),
-                    native_templow=min((t for t in lows if t is not None), default=None),
+                    native_temperature=max(
+                        (t for t in highs if t is not None), default=None
+                    ),
+                    native_templow=min(
+                        (t for t in lows if t is not None), default=None
+                    ),
                 )
             )
+        if not daily or (met := self._matching_met_weather()) is None:
+            return daily
+
+        try:
+            met_forecast = await met.async_forecast_daily()
+        except (HomeAssistantError, TimeoutError) as err:
+            _LOGGER.debug("Met.no daily forecast unavailable: %s", err)
+            return daily
+
+        # Yandex timestamps retain the forecast point's offset, including on restore.
+        last_time = daily[-1]["datetime"]
+        if isinstance(last_time, str):
+            last_time = dt_util.parse_datetime(last_time)
+        if last_time is None:
+            return daily
+        last_date = last_time.date()
+
+        for period in met_forecast or ():
+            # Met.no encodes local noon in the HA time zone as a UTC timestamp.
+            stamp = dt_util.parse_datetime(period["datetime"])
+            if stamp is None:
+                continue
+            period_date = dt_util.as_local(stamp).date()
+            if period_date > last_date:
+                daily.append(
+                    Forecast(
+                        datetime=period["datetime"],
+                        condition=period.get("condition"),
+                        native_temperature=period.get("native_temperature"),
+                        native_templow=period.get("native_templow"),
+                    )
+                )
+                last_date = period_date
         return daily
 
     async def async_forecast_hourly(self) -> list[Forecast] | None:
