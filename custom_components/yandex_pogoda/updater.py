@@ -59,6 +59,7 @@ from .const import (
     DOMAIN,
     MANUFACTURER,
     OPTIONAL_API_FIELDS,
+    OPTIONAL_FIELD_NAMES,
     WEATHER_STATES_CONVERSION,
     YA_CONDITION_STATE_MAP,
     get_wind_intercardinal_direction,
@@ -170,7 +171,9 @@ CURRENT_WEATHER_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
 
 
 FORECAST_HOUR_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
-    AttributeMapper(ATTR_API_PREC_PROBABILITY, ATTR_FORECAST_PRECIPITATION_PROBABILITY, mapping=_probability_percent),
+    AttributeMapper(
+        ATTR_API_PREC_PROBABILITY, ATTR_FORECAST_PRECIPITATION_PROBABILITY, mapping=_probability_percent
+    ),
     AttributeMapper(ATTR_API_WIND_BEARING, ATTR_FORECAST_WIND_BEARING),
     AttributeMapper(ATTR_API_WIND_SPEED, ATTR_FORECAST_NATIVE_WIND_SPEED, default=0),
     AttributeMapper(
@@ -185,7 +188,9 @@ FORECAST_HOUR_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
 
 
 FORECAST_DAY_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
-    AttributeMapper(ATTR_API_PREC_PROBABILITY, ATTR_FORECAST_PRECIPITATION_PROBABILITY, mapping=_probability_percent),
+    AttributeMapper(
+        ATTR_API_PREC_PROBABILITY, ATTR_FORECAST_PRECIPITATION_PROBABILITY, mapping=_probability_percent
+    ),
     AttributeMapper(ATTR_API_WIND_BEARING, ATTR_FORECAST_WIND_BEARING),
     AttributeMapper(ATTR_API_WIND_SPEED, ATTR_FORECAST_NATIVE_WIND_SPEED, default=0),
     AttributeMapper(
@@ -232,7 +237,9 @@ class WeatherUpdater(DataUpdateCoordinator):
         self._lon = longitude
         self._device_id = device_id
         self._name = name
-        self.optional_fields = frozenset(optional_fields)
+        self.optional_fields = frozenset(
+            OPTIONAL_FIELD_NAMES[option] for option in optional_fields if option in OPTIONAL_FIELD_NAMES
+        )
         self.weather_data = weather_data
         self.is_first_update_requred = bool(weather_data)
 

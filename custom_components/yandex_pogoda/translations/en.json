@@ -48,7 +48,7 @@
   "selector": {
     "optional_fields": {
       "options": {
-        "precProbability": "Precipitation probability"
+        "precipitation_probability": "Precipitation probability"
       }
     },
     "updates_per_day": {

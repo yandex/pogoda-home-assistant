@@ -48,7 +48,7 @@
   "selector": {
     "optional_fields": {
       "options": {
-        "precProbability": "Вероятность осадков"
+        "precipitation_probability": "Вероятность осадков"
       }
     },
     "updates_per_day": {

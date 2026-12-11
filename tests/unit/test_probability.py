@@ -23,7 +23,7 @@ async def test_probability_query_and_forecast(hass, enabled):
     first_day["hours"][1][ATTR_API_PREC_PROBABILITY] = None
     first_day["summary"]["night"][ATTR_API_PREC_PROBABILITY] = 1
     updater = WeatherUpdater(
-        0, 0, "test", hass, "home", optional_fields=[ATTR_API_PREC_PROBABILITY] if enabled else []
+        0, 0, "test", hass, "home", optional_fields=["precipitation_probability"] if enabled else []
     )
     reply = MagicMock(status=200, json=AsyncMock(return_value=response))
     with patch("aiohttp.ClientSession.post") as post:

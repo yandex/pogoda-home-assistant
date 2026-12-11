@@ -148,9 +148,11 @@ OPTIONAL_FIELDS = "optional_fields"
 OPTIONAL_API_FIELDS = {
     ATTR_API_PREC_PROBABILITY: ("now", "hours", "daypart"),
 }
+# Selector values also serve as Home Assistant translation keys.
+OPTIONAL_FIELD_NAMES = {"precipitation_probability": ATTR_API_PREC_PROBABILITY}
 OPTIONAL_FIELDS_SELECTOR = selector.SelectSelector(
     selector.SelectSelectorConfig(
-        options=list(OPTIONAL_API_FIELDS),
+        options=list(OPTIONAL_FIELD_NAMES),
         multiple=True,
         translation_key=OPTIONAL_FIELDS,
         mode=selector.SelectSelectorMode.DROPDOWN,
