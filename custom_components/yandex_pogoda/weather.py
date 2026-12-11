@@ -82,7 +82,9 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
     _hourly_forecast: list[Forecast] | None
     _twice_daily_forecast: list[Forecast] | None
     _attr_supported_features = (
-        WeatherEntityFeature.FORECAST_HOURLY | WeatherEntityFeature.FORECAST_TWICE_DAILY
+        WeatherEntityFeature.FORECAST_HOURLY
+        | WeatherEntityFeature.FORECAST_TWICE_DAILY
+        | WeatherEntityFeature.FORECAST_DAILY
     )
     _unrecorded_attributes = frozenset(
         {
@@ -248,6 +250,23 @@ class YandexWeather(WeatherEntity, CoordinatorEntity, RestoreEntity):
             )
 
         self._attr_condition = new_condition
+
+    async def async_forecast_daily(self) -> list[Forecast]:
+        """Return one forecast per local date from the cached night/day pairs."""
+        parts = self._twice_daily_forecast or []
+        daily = []
+        for night, day in zip(parts[::2], parts[1::2]):
+            highs = [part.get("native_temperature") for part in (night, day)]
+            lows = [part.get("native_templow") for part in (night, day)]
+            daily.append(
+                Forecast(
+                    datetime=night["datetime"],
+                    condition=day.get("condition"),
+                    native_temperature=max((t for t in highs if t is not None), default=None),
+                    native_templow=min((t for t in lows if t is not None), default=None),
+                )
+            )
+        return daily
 
     async def async_forecast_hourly(self) -> list[Forecast] | None:
         """Return the hourly forecast in native units.

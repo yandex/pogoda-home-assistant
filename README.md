@@ -37,7 +37,10 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 
 - attribute forecast icons with Yandex forecast weather state images
 - temperature, wind speed and other unit may be customized
-- forecast data is available for periods (night/morning/day/evening)
+- Forecasts are available hourly, twice daily (night and day), and daily.
+  Select `daily` in a weather forecast card to show one entry per date within
+  the plan's forecast horizon. It uses the daytime condition and the highest
+  and lowest temperatures across the night and day periods.
 
 #### attributes
 
