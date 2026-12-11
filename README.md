@@ -84,6 +84,7 @@ provider has no icon for the next hour, the card omits that row.
 - `Feels like temperature` -- shows how comfortable the weather conditions are, taking into account humidity, wind strength and other weather factors.
 - `Minimal forecast temperature` -- minimal temperature for all forecast periods.
 - `Temperature` -- The temperature value in the shade at a height of 2 meters from the ground surface.
+- `UV index` -- Current ultraviolet index. The weather entity and its hourly forecasts also report `uv_index`, including values above 11.
 - `Wind bearing` -- The angle of the wind direction.
 - `Wind gust` -- The speed of wind gusts.
 - `Wind speed` -- Wind speed at a height of 10 meters from the ground surface.

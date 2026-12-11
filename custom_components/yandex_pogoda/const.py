@@ -28,6 +28,7 @@ ENTRY_NAME = "name"
 UPDATER = "updater"
 
 ATTR_API_TEMPERATURE = "temperature"
+ATTR_API_UV = "uv"
 ATTR_API_TEMPERATURE_MAX = "maxTemperature"
 ATTR_API_TEMPERATURE_MIN = "minTemperature"
 ATTR_API_FEELS_LIKE_TEMPERATURE = "feelsLike"

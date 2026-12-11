@@ -18,6 +18,7 @@ from homeassistant.components.weather import (
     ATTR_FORECAST_NATIVE_TEMP_LOW,
     ATTR_FORECAST_NATIVE_WIND_GUST_SPEED,
     ATTR_FORECAST_NATIVE_WIND_SPEED,
+    ATTR_FORECAST_UV_INDEX,
     ATTR_FORECAST_WIND_BEARING,
     Forecast,
 )
@@ -39,6 +40,7 @@ from .const import (
     ATTR_API_TEMPERATURE_MAX,
     ATTR_API_TEMPERATURE_MIN,
     ATTR_API_TIME,
+    ATTR_API_UV,
     ATTR_API_WIND_BEARING,
     ATTR_API_WIND_GUST,
     ATTR_API_WIND_SPEED,
@@ -76,6 +78,7 @@ API_QUERY_TEMPLATE = f"""{{
             {ATTR_API_FEELS_LIKE_TEMPERATURE}
             {ATTR_API_IMAGE}(format: PNG_64)
             {ATTR_API_TEMPERATURE}
+            {ATTR_API_UV}
             {ATTR_API_WIND_BEARING}
             {ATTR_API_WIND_GUST}
             {ATTR_API_WIND_SPEED}
@@ -92,6 +95,7 @@ API_QUERY_TEMPLATE = f"""{{
                     {ATTR_API_FEELS_LIKE_TEMPERATURE}
                     {ATTR_API_IMAGE}(format: PNG_64)
                     {ATTR_API_TEMPERATURE}
+                    {ATTR_API_UV}
                     {ATTR_API_WIND_BEARING}
                     {ATTR_API_WIND_GUST}
                     {ATTR_API_WIND_SPEED}
@@ -152,6 +156,7 @@ CURRENT_WEATHER_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
     AttributeMapper(ATTR_API_SUNRISE_END_TIME),
     AttributeMapper(ATTR_API_IMAGE),
     AttributeMapper(ATTR_API_TEMPERATURE),
+    AttributeMapper(ATTR_API_UV),
     AttributeMapper(ATTR_API_WIND_GUST),
     AttributeMapper(ATTR_API_WIND_SPEED, default=0),
 ]
@@ -164,6 +169,7 @@ FORECAST_HOUR_ATTRIBUTE_TRANSLATION: list[AttributeMapper] = [
         ATTR_API_FEELS_LIKE_TEMPERATURE, ATTR_FORECAST_NATIVE_APPARENT_TEMP
     ),
     AttributeMapper(ATTR_API_TEMPERATURE, ATTR_FORECAST_NATIVE_TEMP),
+    AttributeMapper(ATTR_API_UV, ATTR_FORECAST_UV_INDEX),
     AttributeMapper(
         ATTR_API_CONDITION, ATTR_FORECAST_CONDITION, mapping=WEATHER_STATES_CONVERSION
     ),
