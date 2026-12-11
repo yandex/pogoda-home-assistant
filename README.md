@@ -57,6 +57,8 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 
 Some sensors are disabled by default.
 
+Enable **Precipitation probability** under **Additional data supported by your API plan** in the integration options when your key includes this field. The sensor reports the current probability as a percentage. Hourly and twice-daily forecasts expose it as `precipitation_probability` for cards and automations.
+
 ### Events
 
 - integration will fire events on weather condition changes. This events may be used for triggering automatizations.
