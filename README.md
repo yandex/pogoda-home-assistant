@@ -43,6 +43,39 @@ Currently Yandex provides free keys for Home Assistant for new users here: https
 
 - native Yandex.Weather pictures for weather condition
 
+#### Show Yandex icons on a dashboard
+
+Home Assistant groups light snow, snow and snowfall under the `snowy` condition.
+To see Yandex's original icons for the current weather and the next forecast
+hour, add a built-in Markdown card and paste the YAML below into its code
+editor. Replace the entity ID with yours.
+
+```yaml
+type: markdown
+title: Yandex weather
+content: |
+  {% set entity = 'weather.yandex_pogoda' %}
+  {% set current = state_attr(entity, 'entity_picture') %}
+  {% if current %}
+  Now · ![Current weather]({{ current }})
+  {% endif %}
+
+  {% set hours = state_attr(entity, 'forecast_hourly') or [] %}
+  {% set icons = state_attr(entity, 'forecast_hourly_icons') or [] %}
+  {% for hour in hours %}
+    {% set index = loop.index0 %}
+    {% if as_timestamp(hour.get('datetime'), 0) >= as_timestamp(now()) %}
+      {% if index < icons | length and icons[index] %}
+  {{ as_local(as_datetime(hour.datetime)).strftime('%H:%M') }} · ![Hourly forecast]({{ icons[index] }})
+      {% endif %}
+      {% break %}
+    {% endif %}
+  {% endfor %}
+```
+
+Each forecast icon has the same index as its hourly forecast entry. If the
+provider has no icon for the next hour, the card omits that row.
+
 ### Sensors
 
 - `Condition HomeAssistant` -- Current HomeAssistant weather [condition](https://www.home-assistant.io/integrations/weather/#condition-mapping).
