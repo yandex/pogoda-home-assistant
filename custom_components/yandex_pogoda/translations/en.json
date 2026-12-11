@@ -9,7 +9,7 @@
     "step": {
       "init": {
         "title": "Yandex.Pogoda settings",
-        "description": "Settings for Yandex Pogoda integration.\n\nCheck [Yandex.Pogoda API for Smart Home](https://yandex.ru/pogoda/b2b/smarthome) to get your API key",
+        "description": "Settings for Yandex Pogoda integration.\n\nCheck [Yandex.Pogoda API for Smart Home]({api_key_url}) to get your API key",
         "data": {
           "api_key": "Yandex.Pogoda API key",
           "latitude": "Latitude for weather info (default is HA latitude)",
@@ -31,7 +31,7 @@
     "step": {
       "user": {
         "title": "Yandex.Pogoda settings",
-        "description": "Settings for Yandex Pogoda integration.\n\nCheck [Yandex.Pogoda API for Smart Home](https://yandex.ru/pogoda/b2b/smarthome) to get your API key",
+        "description": "Settings for Yandex Pogoda integration.\n\nCheck [Yandex.Pogoda API for Smart Home]({api_key_url}) to get your API key",
         "data": {
           "api_key": "Yandex.Pogoda API key",
           "name": "Name",

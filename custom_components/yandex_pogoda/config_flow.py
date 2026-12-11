@@ -19,6 +19,8 @@ from .const import (
 )
 from .updater import WeatherUpdater
 
+API_KEY_URL = "https://yandex.ru/pogoda/b2b/smarthome"
+
 
 def get_value(config_entry: config_entries | None, param: str, default=None):
     """Get current value for configuration parameter.
@@ -84,7 +86,12 @@ class YandexWeatherConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
 
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"api_key_url": API_KEY_URL},
+        )
 
 
 class YandexWeatherOptionsFlow(config_entries.OptionsFlow):
@@ -118,7 +125,10 @@ class YandexWeatherOptionsFlow(config_entries.OptionsFlow):
             errors["base"] = "could_not_get_data"
 
         return self.async_show_form(
-            step_id="init", data_schema=self._get_options_schema(), errors=errors
+            step_id="init",
+            data_schema=self._get_options_schema(),
+            errors=errors,
+            description_placeholders={"api_key_url": API_KEY_URL},
         )
 
     def _get_options_schema(self):

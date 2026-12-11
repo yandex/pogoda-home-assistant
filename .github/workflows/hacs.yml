@@ -17,7 +17,21 @@ jobs:
     runs-on: "ubuntu-latest"
     steps:
       - uses: "actions/checkout@v2"
+      # HACS reads license metadata from the default branch, even for pull requests.
+      - name: Validate the license at the PR merge commit
+        id: pr_license
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPDX_LICENSE_LIST: https://raw.githubusercontent.com/spdx/license-list-data/31ba1a50e5397e00a304dbadc76531740e89ee48/json/licenses.json
+        shell: bash
+        run: |
+          license_id=$(gh api "repos/$GITHUB_REPOSITORY/license?ref=$GITHUB_SHA" --jq '.license.spdx_id')
+          echo "Checking OSI approval for $license_id at $GITHUB_SHA"
+          curl -fsSL "$SPDX_LICENSE_LIST" |
+            jq -e --arg id "$license_id" 'any(.licenses[]; .licenseId == $id and .isOsiApproved)'
       - name: HACS Action
         uses: "hacs/action@main"
         with:
           category: "integration"
+          ignore: ${{ steps.pr_license.outcome == 'success' && 'license' || '' }}
